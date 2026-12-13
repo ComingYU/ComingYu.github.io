@@ -1471,6 +1471,11 @@
         <div class="result-rate" id="expChange" style="display:none"></div>
       </div>
     </div>
+    <div class="result" style="margin-top:12px">
+      <div class="result-box"><div class="label">单次 E 三阶总伤 · 全暴击</div><div class="value" id="eTotalCritResult">-</div></div>
+      <div class="result-box exp"><div class="label">单次 E 三阶总伤 · 期望伤害</div><div class="value" id="eTotalExpResult">-</div></div>
+    </div>
+    <p class="small" id="eTotalDetail" style="margin-top:8px"></p>
     <div class="result" style="margin-top:12px"><div class="result-box"><div class="label">Q 大招 · 星扩散暴击伤害</div><div class="value" id="qCritResult">-</div></div><div class="result-box exp"><div class="label">Q 大招 · 星扩散期望伤害</div><div class="value" id="qExpResult">-</div></div></div>
     <p class="small" style="margin-top:8px">Q 为大招灵剑直伤星扩散（单次命中），使用同一战斗面板及整肃层数；不含额外反应、队友协同攻击或循环DPS。圣遗物优化和标定仍以E三阶最终段为目标。</p>
     <div class="hidden-buff-note" id="buffDetail"></div>
@@ -2600,12 +2605,20 @@ function compute(atkPctDelta, atkFlatDelta, emDelta, critRateDelta, critDmgDelta
   const commonBase = finalAtk * baseBoost * emMult * g.reactCoeff;
   const stackMult = 1 + disciplineStacks() * 0.1;
   const base = finalAtk * getMult() * baseBoost * emMult * g.reactCoeff;
+  // 三阶翔风剑由四次小段灵剑和一次最终段组成；小段倍率为最终段的 2/7。
+  // 延续原版单段模型：各段使用同一战斗面板、整肃层数及附加伤害。
+  const eSmallBase = base * 2 / 7;
+  const eTotalBase = (base + 4 * eSmallBase) * stackMult + 5 * g.flat;
   const qBase = commonBase * (Q_SKILL_MULTS[clamp(parseInt($('qSkillLevel').value) || 10,1,13)]);
   const critZone = 1 + finalCritDmg / 100, effCritRate = clamp(finalCritRate, 0, 100);
   const expZone = 1 + effCritRate / 100 * finalCritDmg / 100;
   return {
     critResult: (base * stackMult + g.flat) * resist * critZone * ascendBonus,
     expResult: (base * stackMult + g.flat) * resist * expZone * ascendBonus,
+    eSmallCritResult: (eSmallBase * stackMult + g.flat) * resist * critZone * ascendBonus,
+    eSmallExpResult: (eSmallBase * stackMult + g.flat) * resist * expZone * ascendBonus,
+    eTotalCritResult: eTotalBase * resist * critZone * ascendBonus,
+    eTotalExpResult: eTotalBase * resist * expZone * ascendBonus,
     qCritResult: (qBase * stackMult + g.flat) * resist * critZone * ascendBonus,
     qExpResult: (qBase * stackMult + g.flat) * resist * expZone * ascendBonus,
     finalAtk, finalEm, finalCritRate, finalCritDmg, emMult, finalReact,
@@ -2631,6 +2644,9 @@ function calc() {
 
   $('critDmgResult').textContent = fmt(nxt.critResult);
   $('expDmgResult').textContent = fmt(nxt.expResult);
+  $('eTotalCritResult').textContent = fmt(nxt.eTotalCritResult);
+  $('eTotalExpResult').textContent = fmt(nxt.eTotalExpResult);
+  $('eTotalDetail').textContent = '三阶单次 E = 4 小段 + 1 最终段。全暴击：' + fmt(nxt.eSmallCritResult) + ' × 4 + ' + fmt(nxt.critResult) + '；期望：' + fmt(nxt.eSmallExpResult) + ' × 4 + ' + fmt(nxt.expResult) + '。按五段全部命中单个目标、整肃与增益不变、附加羽毛每段生效估算；不含6命变移及额外反应。';
   $('qCritResult').textContent = fmt(nxt.qCritResult);
   $('qExpResult').textContent = fmt(nxt.qExpResult);
 
