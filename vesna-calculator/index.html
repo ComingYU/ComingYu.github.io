@@ -1276,12 +1276,13 @@
       <span style="font-size:12px;color:#9aa5b1">槽位</span>
       <span id="slotBar" class="slot-bar" style="display:inline-flex"></span>
       <input type="text" id="slotName" class="slot-name" placeholder="给当前槽位命名（可选）">
+      <button type="button" class="primary" id="saveNowBtn">保存当前配置</button>
       <button class="slot-act" onclick="copySlot()" title="复制当前槽位为新槽位">复制</button>
       <button class="slot-act" id="delSlotBtn" onclick="deleteSlot()" title="删除当前槽位（至少保留一个）">删除</button>
       <button class="slot-act" onclick="clearSlot()" title="清空当前槽位恢复到默认面板">清空当前</button>
     </div>
     <div class="config-note">
-      每个槽位独立保存。多页面修改同一槽位时，冲突的修改会自动另存为副本。可新增（+）、复制、删除，至少保留一个槽位。清空当前槽位会恢复到默认面板数值。
+      每个槽位独立保存，修改后自动保存；也可点击「保存当前配置」立即保存。下次用同一浏览器打开同一网址即可恢复。多页面修改同一槽位时，冲突的修改会自动另存为副本。可新增（+）、复制、删除，至少保留一个槽位。清空当前槽位会恢复到默认面板数值。
       <div id="saveStatus" role="status" aria-live="polite" style="margin-top:5px;color:var(--cyan)">配置自动保存在本机浏览器。</div>
     </div>
 <div class="undo-tools"><button type="button" class="slot-act" id="undoBtn" disabled>撤销</button><small id="undoHint">本页最近 20 步操作可撤销</small></div>
@@ -1345,6 +1346,8 @@
           <option value="13">Lv.13 · 333.2%</option>
         </select>
       </div>
+      <div class="field"><label for="qSkillLevel">Q 大招等级</label><select id="qSkillLevel"><option value="1">Lv.1 · 263.2%</option><option value="2">Lv.2 · 282.9%</option><option value="3">Lv.3 · 302.7%</option><option value="4">Lv.4 · 329.0%</option><option value="5">Lv.5 · 348.7%</option><option value="6">Lv.6 · 368.5%</option><option value="7">Lv.7 · 394.8%</option><option value="8">Lv.8 · 421.1%</option><option value="9">Lv.9 · 447.4%</option><option value="10" selected>Lv.10 · 473.8%</option><option value="11">Lv.11 · 500.1%</option><option value="12">Lv.12 · 526.4%</option><option value="13">Lv.13 · 559.3%</option></select></div>
+      <div class="field"><label for="disciplineStacks">命中时整肃层数（E / Q 共用）</label><select id="disciplineStacks"><option value="0">0 层 · 100%</option><option value="1">1 层 · 110%</option><option value="2">2 层 · 120%</option><option value="3">3 层 · 130%</option><option value="4">4 层 · 140%</option><option value="5">5 层 · 150%</option><option value="6" selected>6 层 · 160%</option></select></div>
       <div class="field">
         <label>角色等级</label>
         <select id="weaponLevel" class="panel-select">
@@ -1355,7 +1358,7 @@
         </select>
       </div>
     </div>
-    <p class="small panel-level-note">角色等级同步「白值攻击」与「面板总攻击」（总攻击按当前大攻击折算：−白值 ×(1+大攻击%)）；白值与面板均须包含当前武器，切换武器后也请核对。</p>
+    <p class="small panel-level-note">整肃为伤害结算时的实际层数，每层灵剑倍率 +10%；2命仅在6层时额外 +40%攻击。E/Q 均按辉映·星扩散已激活且巡风列装状态计算。<br>角色等级同步「白值攻击」与「面板总攻击」（总攻击按当前大攻击折算：−白值 ×(1+大攻击%)）；白值与面板均须包含当前武器，切换武器后也请核对。</p>
     <div class="vesna-config">
       <div class="config-tile">
         <div class="config-tile-head">
@@ -1366,7 +1369,7 @@
             <button class="step-btn" onclick="adjustPanelCons(1)" aria-label="提高命座">＋</button>
           </div>
         </div>
-        <p id="consDesc">1命+20%星增伤、2命+40%攻击、3命E等级+3、4命理典×3、6命+20%擢升</p>
+        <p id="consDesc">1命+20%星增伤、2命满6层+40%攻击、3命E等级+3、4命理典×3、5命Q等级+3、6命+20%擢升</p>
       </div>
       <div class="config-tile">
         <div class="config-tile-head">
@@ -1456,18 +1459,20 @@
     </h2>
     <div class="result">
       <div class="result-box">
-        <div class="label">暴击伤害</div>
+        <div class="label">E 三阶最终段 · 暴击伤害</div>
         <div class="result-base" id="critBase" style="display:none"></div>
         <div class="value" id="critDmgResult">-</div>
         <div class="result-rate" id="critChange" style="display:none"></div>
       </div>
       <div class="result-box exp">
-        <div class="label">期望伤害</div>
+        <div class="label">E 三阶最终段 · 期望伤害</div>
         <div class="result-base" id="expBase" style="display:none"></div>
         <div class="value" id="expDmgResult">-</div>
         <div class="result-rate" id="expChange" style="display:none"></div>
       </div>
     </div>
+    <div class="result" style="margin-top:12px"><div class="result-box"><div class="label">Q 大招 · 星扩散暴击伤害</div><div class="value" id="qCritResult">-</div></div><div class="result-box exp"><div class="label">Q 大招 · 星扩散期望伤害</div><div class="value" id="qExpResult">-</div></div></div>
+    <p class="small" style="margin-top:8px">Q 为大招灵剑直伤星扩散（单次命中），使用同一战斗面板及整肃层数；不含额外反应、队友协同攻击或循环DPS。圣遗物优化和标定仍以E三阶最终段为目标。</p>
     <div class="hidden-buff-note" id="buffDetail"></div>
 
     <div class="manual-section">
@@ -1990,6 +1995,8 @@ const E_SKILL_MULTS = {
   1: 1.568, 2: 1.6856, 3: 1.8032, 4: 1.96, 5: 2.0776, 6: 2.1952,
   7: 2.352, 8: 2.5088, 9: 2.6656, 10: 2.8224, 11: 2.9792, 12: 3.136, 13: 3.332
 };
+const Q_SKILL_MULTS = {"1":2.632,"2":2.8294,"3":3.0268,"4":3.29,"5":3.4874,"6":3.6848,"7":3.948,"8":4.2112,"9":4.4744,"10":4.7376,"11":5.0008,"12":5.264,"13":5.593};
+function disciplineStacks() { return clamp(Math.round(numEl('disciplineStacks')),0,6); }
 function legacyTalentToELevel(value, custom) {
   if (value === '333.2') return '13';
   if (value === '282.2') return '10';
@@ -2244,7 +2251,7 @@ let editingArtifactId = null;
 let editingOffSet = null;
 let calibration = null;
 
-const inputIds = ['baseAtk','totalAtk','em','critRate','critDmg','eSkillLevel',
+const inputIds = ['baseAtk','totalAtk','em','critRate','critDmg','eSkillLevel','qSkillLevel','disciplineStacks',
   'deltaAtkPct','deltaAtkFlat','deltaEm','deltaCritRate','deltaCritDmg',
   'deltaReact','deltaResist','deltaAscend','deltaBase'];
 
@@ -2263,12 +2270,13 @@ function renderPanelUI() {
   const c = panel.constellation;
   const active = [];
   if (c >= 1) active.push('1命 星增伤+20%');
-  if (c >= 2) active.push('2命 攻击+40%');
+  if (c >= 2) active.push('2命 满6层时攻击+40%');
   if (c >= 3) active.push('3命 E等级+3');
   if (c >= 4) active.push('4命 理典×3');
+  if (c >= 5) active.push('5命 Q等级+3');
   if (c >= 6) active.push('6命 擢升+20%');
   const sep = '<span class="cons-sep">、</span>';
-  const fullDesc = ['1命+20%星增伤', '2命+40%攻击', '3命E等级+3（切换时自动调整，可手动改）', '4命理典×3', '6命+20%擢升'].join(sep);
+  const fullDesc = ['1命+20%星增伤', '2命满6层+40%攻击', '3命E等级+3（切换时自动调整，可手动改）', '4命理典×3', '5命Q等级+3（切换时自动调整，可手动改）', '6命+20%擢升'].join(sep);
   $('consDesc').innerHTML = (active.length ? '当前生效：<b>' + active.join(sep) + '</b>' : '当前未激活命座增益。') +
     '<br>' + fullDesc;
   refreshSelectDisplay($('vesnaWeapon'));
@@ -2282,6 +2290,10 @@ function adjustPanelCons(d) {
   } else if (oldCons >= 3 && panel.constellation < 3) {
     eSel.value = String(clamp((parseInt(eSel.value) || 10) - 3, 1, 13));
   }
+  const qSel = $('qSkillLevel');
+  if (oldCons < 5 && panel.constellation >= 5) qSel.value = String(clamp((parseInt(qSel.value) || 10) + 3, 1, 13));
+  else if (oldCons >= 5 && panel.constellation < 5) qSel.value = String(clamp((parseInt(qSel.value) || 10) - 3, 1, 13));
+  refreshSelectDisplay(qSel);
   refreshSelectDisplay(eSel);
   renderPanelUI();
   renderTeamSummary();
@@ -2514,7 +2526,7 @@ function gatherBuffs() {
   };
 
   if (panel.constellation >= 1) totals.react += 20;
-  if (panel.constellation >= 2) totals.atkPct += 40;
+  if (panel.constellation >= 2 && disciplineStacks() === 6) totals.atkPct += 40;
 
   const vw = VESNA_WEAPONS[panel.vesnaWeapon] || VESNA_WEAPONS.butterfly;
   if (vw.effect) {
@@ -2585,12 +2597,17 @@ function compute(atkPctDelta, atkFlatDelta, emDelta, critRateDelta, critDmgDelta
   const monsterResist = 0.1 - (g.resist + finiteNumber(resistDelta)) / 100;
   const resist = Math.max(0, monsterResist >= 0 ? 1 - monsterResist : 1 - monsterResist / 2);
   const baseBoost = Math.max(0, 1.14 + bonusBase);
+  const commonBase = finalAtk * baseBoost * emMult * g.reactCoeff;
+  const stackMult = 1 + disciplineStacks() * 0.1;
   const base = finalAtk * getMult() * baseBoost * emMult * g.reactCoeff;
+  const qBase = commonBase * (Q_SKILL_MULTS[clamp(parseInt($('qSkillLevel').value) || 10,1,13)]);
   const critZone = 1 + finalCritDmg / 100, effCritRate = clamp(finalCritRate, 0, 100);
   const expZone = 1 + effCritRate / 100 * finalCritDmg / 100;
   return {
-    critResult: (base * 1.6 + g.flat) * resist * critZone * ascendBonus,
-    expResult: (base * 1.6 + g.flat) * resist * expZone * ascendBonus,
+    critResult: (base * stackMult + g.flat) * resist * critZone * ascendBonus,
+    expResult: (base * stackMult + g.flat) * resist * expZone * ascendBonus,
+    qCritResult: (qBase * stackMult + g.flat) * resist * critZone * ascendBonus,
+    qExpResult: (qBase * stackMult + g.flat) * resist * expZone * ascendBonus,
     finalAtk, finalEm, finalCritRate, finalCritDmg, emMult, finalReact,
     resist, baseBoost, ascendBonus, buffs: g
   };
@@ -2614,13 +2631,15 @@ function calc() {
 
   $('critDmgResult').textContent = fmt(nxt.critResult);
   $('expDmgResult').textContent = fmt(nxt.expResult);
+  $('qCritResult').textContent = fmt(nxt.qCritResult);
+  $('qExpResult').textContent = fmt(nxt.qExpResult);
 
   const g = nxt.buffs;
   $('buffDetail').innerHTML =
     '战斗攻击：' + fmt(nxt.finalAtk) + '　|　战斗精通：' + Math.round(nxt.finalEm) +
     '　|　暴击率：' + nxt.finalCritRate.toFixed(1) + '%　|　爆伤：' + nxt.finalCritDmg.toFixed(1) +
     '%　|　星增伤：' + nxt.finalReact.toFixed(0) + '%　|　精通乘区：' + (nxt.emMult * 100).toFixed(1) +
-    '%<br>减抗：' + (g.resist + dResist).toFixed(0) + '%　|　基础区：' + ((nxt.baseBoost - 1) * 100).toFixed(1) +
+    '%　|　整肃：' + disciplineStacks() + '层<br>减抗：' + (g.resist + dResist).toFixed(0) + '%　|　基础区：' + ((nxt.baseBoost - 1) * 100).toFixed(1) +
     '%　|　擢升：' + ((nxt.ascendBonus - 1) * 100).toFixed(1) + '%' +
     '　|　理典：冰风 ' + g.iceWind + ' 人 / 其他 ' + g.other + ' 人' +
     (g.doubleCryo ? '　|　双冰共鸣已触发' : '　|　双冰共鸣未触发');
@@ -4536,7 +4555,7 @@ function defaultState() {
     },
     inputs: {
       baseAtk: '1068', totalAtk: '2885', em: '117', critRate: '70.5', critDmg: '200.5',
-      eSkillLevel: '10',
+      eSkillLevel: '10', qSkillLevel: '10', disciplineStacks: '6',
       deltaAtkPct: '0', deltaAtkFlat: '0', deltaEm: '0', deltaCritRate: '0', deltaCritDmg: '0',
       deltaReact: '0', deltaResist: '0', deltaAscend: '0', deltaBase: '0'
     }
@@ -4767,6 +4786,9 @@ function applyState(state) {
     st.inputs.eSkillLevel = legacyTalentToELevel(source.inputs.talentMult, source.inputs.customMult);
   }
   const p = st.panel;
+  if (!source.inputs || source.inputs.qSkillLevel === undefined) st.inputs.qSkillLevel = Number(p.constellation) >= 5 ? '13' : '10';
+  if (!Q_SKILL_MULTS[Number(st.inputs.qSkillLevel)]) st.inputs.qSkillLevel = '10';
+  st.inputs.disciplineStacks = String(clamp(Math.round(finiteNumber(st.inputs.disciplineStacks)),0,6));
   let weapon = p.vesnaWeapon;
   if (!VESNA_WEAPONS[weapon]) weapon = 'butterfly';
   panel = {
@@ -4959,6 +4981,24 @@ inputIds.forEach(id => {
   });
 });
 $('slotName').addEventListener('input', saveState);
+$('saveNowBtn').addEventListener('click', async () => { if (await saveState()) { rememberActiveSlot(); setSaveStatus('已保存当前配置；下次打开此网址将自动恢复。'); } });
+// 在关闭或刷新页面时，将尚未落盘的当前配置同步写入；若其他标签已改动，则保留独立副本。
+window.addEventListener('pagehide', () => {
+  if (!slotContext || slotContext.retired) return;
+  clearTimeout(saveTimer);
+  try {
+    const state = collectState(), context = slotContext, signature = JSON.stringify(state);
+    if (signature === context.signature) return;
+    let id = context.id;
+    const ids = sharedSlotIds();
+    if (readSlotRaw(id) !== context.raw) { id = nextSlotId(); state.name += ' · 多页副本'; }
+    const raw = writeSlot(id,state);
+    if (!ids.includes(id)) ids.push(id);
+    localStorage.setItem(SLOTS_KEY,JSON.stringify(ids));
+    context.id = id; context.raw = raw; context.signature = JSON.stringify(state);
+    activeSlot = id; rememberActiveSlot();
+  } catch(e) { /* 存储被禁用或已满时，无法保证退出保存。 */ }
+});
 
 document.querySelector('.manual-section').addEventListener('click', function (e) {
   const btn = e.target.closest('[data-manual-step]');
@@ -4979,6 +5019,7 @@ if (!slotIds.includes(activeSlot)) {
 }
 if (!slotIds.includes(activeSlot)) activeSlot = slotIds[0];
 loadState();
+rememberActiveSlot();
 calc();
 setInterval(saveState, 3000);
 
@@ -5167,6 +5208,12 @@ function enkaCharacterState(avatar) {
   for (const adjustment of preview.adjustments) corrected[adjustment.key] = Math.max(0, corrected[adjustment.key] - adjustment.value);
   for (const key of ['baseAtk','totalAtk','em','critRate','critDmg']) state.inputs[key] = enkaValue(corrected[key]);
   state.inputs.eSkillLevel = String(preview.eLevel);
+  const qMeta = ENKA_META.characters[String(preview.avatarId)];
+  const qId = qMeta && qMeta.skillOrder && qMeta.skillOrder[2];
+  const qProud = qId && qMeta.proudMap && qMeta.proudMap[String(qId)];
+  const qRaw = avatar && (avatar.raw || avatar);
+  const qLevel = Number(qRaw && qRaw.skillLevelMap && qRaw.skillLevelMap[String(qId)]) + Number(qRaw && qRaw.proudSkillExtraLevelMap && qRaw.proudSkillExtraLevelMap[String(qProud)] || 0);
+  state.inputs.qSkillLevel = String(Q_SKILL_MULTS[qLevel] ? qLevel : (preview.constellation >= 5 ? 13 : 10));
   state.artifacts.pool = preview.pieces.map(entry => ({ ...entry, subs: entry.subs.map(sub => ({ ...sub })) }));
   SLOT_ORDER.forEach(slot => {
     const piece = state.artifacts.pool.find(entry => entry.slot === slot);
@@ -5888,7 +5935,7 @@ function backupNormalizeState(raw, id) {
   for (const inputId of inputIds) {
     const value = inputState[inputId] === undefined ? defaults.inputs[inputId] : inputState[inputId];
     if (['baseAtk','totalAtk','em','critRate','critDmg','eSkillLevel'].includes(inputId) && inputState[inputId] === undefined) throw new Error('槽位 ' + id + '缺少面板数值 ' + inputId + '。');
-    const number = backupNumber(value, '槽位 ' + id + '面板 ' + inputId, NONNEGATIVE_INPUTS.has(inputId) ? 0 : -MAX_INPUT_VALUE, MAX_INPUT_VALUE, inputId === 'eSkillLevel');
+    const number = inputId === 'qSkillLevel' ? backupNumber(inputState[inputId] === undefined ? (panelState.constellation >= 5 ? 13 : 10) : value, 'Q技能等级',1,13,true) : inputId === 'disciplineStacks' ? backupNumber(value,'整肃层数',0,6,true) : backupNumber(value, '槽位 ' + id + '面板 ' + inputId, NONNEGATIVE_INPUTS.has(inputId) ? 0 : -MAX_INPUT_VALUE, MAX_INPUT_VALUE, inputId === 'eSkillLevel');
     if (inputId === 'eSkillLevel' && !backupHas(E_SKILL_MULTS, number)) throw new Error('槽位 ' + id + '技能等级不受支持。');
     inputs[inputId] = String(number);
   }
@@ -6309,4 +6356,3 @@ syncTocActive();
 </script>
 </body>
 </html>
-
